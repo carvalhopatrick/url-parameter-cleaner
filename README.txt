@@ -1,4 +1,4 @@
-# URL Parameter Cleaner		
+# URL Parameter Cleaner	(Firefox)	
 Automatically removes specific GET parameters from some website URLs
 
 Currently, it removes specific GET parameters from URLs:
