@@ -1,27 +1,34 @@
 {
     "manifest_version": 3,
     "name": "URL Parameter Cleaner",
-    "version": "1.1",
-    "description": "Automatically removes specific GET parameters (e.g., 'list=WL' from YouTube) from URLs based on configurable rules.",
+    "version": "2.0",
+    "description": "Automatically removes unwanted GET parameters from URLs using configurable rules managed from the toolbar popup.",
     "permissions": [
         "webNavigation",
-        "tabs"
+        "tabs",
+        "storage"
     ],
-    "host_permissions": [
-        "*://www.youtube.com/*",
-        "*://www.reddit.com/*"
-    ],
+    "icons": {
+        "48": "icons/icon.svg",
+        "96": "icons/icon.svg"
+    },
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "URL Parameter Cleaner",
+        "default_icon": "icons/icon.svg"
+    },
     "background": {
         "scripts": [
-        "background.js"
+            "rules.js",
+            "background.js"
         ]
     },
     "browser_specific_settings": {
         "gecko": {
-			"id": "url-parameter-remover@example.com",
-			"data_collection_permissions": {
-				"required": ["none"]
-			}
+            "id": "url-parameter-remover@example.com",
+            "data_collection_permissions": {
+                "required": ["none"]
+            }
         }
     }
 }
