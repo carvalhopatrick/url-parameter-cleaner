@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "URL Parameter Cleaner",
-    "version": "2.0",
+    "version": "2.0.1",
     "description": "Automatically removes unwanted GET parameters from URLs using configurable rules managed from the toolbar popup.",
     "permissions": [
         "webNavigation",

@@ -1,0 +1,62 @@
+name: Build & Publish Firefox Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install web-ext
+        run: npm install -g web-ext
+
+      - name: Set extension ID from secret
+        env:
+          FIREFOX_EXTENSION_ID: ${{ secrets.FIREFOX_EXTENSION_ID }}
+        run: |
+          if [ -n "$FIREFOX_EXTENSION_ID" ]; then
+            node -e '
+              const fs = require("fs");
+              const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+              manifest.browser_specific_settings = manifest.browser_specific_settings || {};
+              manifest.browser_specific_settings.gecko = manifest.browser_specific_settings.gecko || {};
+              manifest.browser_specific_settings.gecko.id = process.env.FIREFOX_EXTENSION_ID;
+              fs.writeFileSync("manifest.json", JSON.stringify(manifest, null, 4) + "\n");
+            '
+          fi
+
+      - name: Lint extension
+        run: web-ext lint --ignore-files README.md .gitignore .github "*.zip"
+
+      - name: Build extension package
+        run: web-ext build --overwrite-dest --ignore-files README.md .gitignore .github "*.zip"
+
+      - name: Sign & publish to AMO
+        env:
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+        run: |
+          web-ext sign \
+            --channel=listed \
+            --api-key="$FIREFOX_JWT_ISSUER" \
+            --api-secret="$FIREFOX_JWT_SECRET" \
+            --ignore-files README.md .gitignore .github "*.zip"
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-ext-artifacts
+          path: web-ext-artifacts/*
+          if-no-files-found: ignore
